@@ -4,7 +4,7 @@ const fastify = Fastify({
 	logger: false,
 });
 
-const SECRET_KEY = 'hazan-goat-hila-pila';
+const SECRET_KEY = "hazan-goat-hila-pila";
 
 fastify.post("/login", (req, res) => {
 	/*
@@ -32,6 +32,19 @@ fastify.get("/hello", (req, res) => {
   Returns "Hello World" if the user is authenticated with a signed JWT with the payload above
   Don't pass the JWT in the body, find out the standard to do it 
   */
+
+	const authHeader = req.headers.authorization;
+	if (!authHeader) {
+		return res.status(401).send({ message: "No token provided" });
+	}
+
+	const token = authHeader.split(" ")[1]; // Assuming the format is "Bearer <token>"
+	try {
+		const decoded = jwt.verify(token, SECRET_KEY);
+		res.send({ message: "Hello World", userId: decoded.userId });
+	} catch (err) {
+		res.status(401).send({ message: "Invalid token" });
+	}
 });
 
 fastify.listen({ port: 3000 }, (err) => {
